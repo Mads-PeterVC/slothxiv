@@ -51,6 +51,37 @@ MIGRATIONS: tuple[tuple[str, ...], ...] = ((
         PRIMARY KEY(run_id, paper_id),
         FOREIGN KEY(run_id) REFERENCES evaluation_runs(run_id),
         FOREIGN KEY(evaluation_id) REFERENCES evaluations(evaluation_id))""",
+), (
+    """CREATE TABLE digest_runs (
+        digest_id TEXT PRIMARY KEY, profile_name TEXT NOT NULL,
+        profile_json TEXT NOT NULL, agent_json TEXT NOT NULL, options_json TEXT NOT NULL,
+        window_start TEXT NOT NULL, window_end TEXT NOT NULL,
+        started_at TEXT NOT NULL, finished_at TEXT,
+        status TEXT NOT NULL CHECK(status IN ('running','prepared','completed','failed')),
+        error TEXT, retrieval_run_id TEXT, evaluation_run_id TEXT,
+        FOREIGN KEY(retrieval_run_id) REFERENCES retrieval_runs(run_id),
+        FOREIGN KEY(evaluation_run_id) REFERENCES evaluation_runs(run_id))""",
+    """CREATE TABLE digests (
+        digest_id TEXT PRIMARY KEY, snapshot_json TEXT NOT NULL,
+        FOREIGN KEY(digest_id) REFERENCES digest_runs(digest_id))""",
+    """CREATE TABLE digest_entries (
+        digest_id TEXT NOT NULL, paper_id TEXT NOT NULL, evaluation_id TEXT NOT NULL,
+        PRIMARY KEY(digest_id, paper_id),
+        FOREIGN KEY(digest_id) REFERENCES digests(digest_id),
+        FOREIGN KEY(evaluation_id) REFERENCES evaluations(evaluation_id))""",
+    """CREATE TABLE digest_deliveries (
+        delivery_id TEXT PRIMARY KEY, digest_id TEXT NOT NULL, format TEXT NOT NULL,
+        replay INTEGER NOT NULL CHECK(replay IN (0,1)),
+        started_at TEXT NOT NULL, finished_at TEXT,
+        status TEXT NOT NULL CHECK(status IN ('running','completed','failed')), error TEXT,
+        FOREIGN KEY(digest_id) REFERENCES digests(digest_id))""",
+    """CREATE TABLE presented_papers (
+        profile_name TEXT NOT NULL, source TEXT NOT NULL, source_id TEXT NOT NULL,
+        first_digest_id TEXT NOT NULL, presented_at TEXT NOT NULL,
+        PRIMARY KEY(profile_name, source, source_id),
+        FOREIGN KEY(source, source_id) REFERENCES papers(source, source_id),
+        FOREIGN KEY(first_digest_id) REFERENCES digests(digest_id))""",
+    "CREATE INDEX digest_profile_history ON digest_runs(profile_name, started_at)",
 ))
 
 

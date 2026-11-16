@@ -243,7 +243,7 @@ def test_upgrade_from_milestone_one_preserves_data(tmp_path, arxiv_page):
         assert store.list_papers() == [paper]
         assert store.list_evaluation_runs() == []
     with sqlite3.connect(path) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
 
 
 

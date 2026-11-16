@@ -1,5 +1,7 @@
 """Evaluate stored candidates and rank validated results in application code."""
 
+from collections.abc import Callable
+
 from slothxiv.agents.claude import ClaudeCLIAgent
 from slothxiv.config import Profile
 from slothxiv.evaluation import AgentResponse, EvaluationAgent, RankedEntry, Ranking
@@ -36,11 +38,20 @@ def select_candidates(papers: list[Paper], limit: int | None = None) -> list[Pap
 def rank(profile_name: str, profile: Profile, store: EvaluationStore, *,
          agent: EvaluationAgent | None = None, limit: int | None = None,
          force: bool = False) -> Ranking:
+    candidates = select_candidates(store.list_papers(profile_name), limit)
+    return evaluate_candidates(profile_name, profile, store, candidates, agent=agent,
+                               force=force, limit=limit)
+
+
+def evaluate_candidates(profile_name: str, profile: Profile, store: EvaluationStore,
+                        candidates: list[Paper], *, agent: EvaluationAgent | None = None,
+                        force: bool = False, limit: int | None = None,
+                        on_run_started: Callable[[str], None] | None = None) -> Ranking:
+    """Evaluate an application-selected candidate set using the shared reuse policy."""
     settings = profile.evaluation
     if settings is None:
         raise ValueError("profile requires [profiles.<name>.evaluation] instructions for ranking")
     adapter = agent if agent is not None else ClaudeCLIAgent(settings.model, settings.timeout_seconds)
-    candidates = select_candidates(store.list_papers(profile_name), limit)
     identity = dict(adapter.identity)
     run_id = store.start_evaluation_run(profile_name, profile, identity, PROMPT_VERSION,
                                         len(candidates), {"limit": limit, "force": force})
@@ -48,6 +59,8 @@ def rank(profile_name: str, profile: Profile, store: EvaluationStore, *,
     failures: dict[str, str] = {}
     active: str | None = None
     try:
+        if on_run_started is not None:
+            on_run_started(run_id)
         for paper in candidates:
             request = build_request(paper, settings.instructions)
             key = reuse_key(request, identity)

@@ -10,6 +10,7 @@ from slothxiv.config import Profile
 from slothxiv.models import Paper, RetrievalRun, RetrievalWindow
 from slothxiv.storage.migrations import migrate
 from slothxiv.storage.evaluations import SQLiteEvaluations
+from slothxiv.storage.digests import SQLiteDigests
 
 
 def timestamp(value: datetime) -> str:
@@ -18,7 +19,7 @@ def timestamp(value: datetime) -> str:
     return value.astimezone(UTC).isoformat()
 
 
-class SQLiteStore(SQLiteEvaluations):
+class SQLiteStore(SQLiteEvaluations, SQLiteDigests):
     def __init__(self, path: Path) -> None:
         self.path = path.expanduser().resolve()
         self.path.parent.mkdir(parents=True, exist_ok=True)

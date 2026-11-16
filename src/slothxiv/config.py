@@ -39,10 +39,17 @@ class EvaluationSettings(Model):
     timeout_seconds: Annotated[int, Field(strict=True, gt=0, le=86400)] = 120
 
 
+class DigestSettings(Model):
+    lookback_days: Annotated[int, Field(strict=True, gt=0, le=365000)]
+    min_score: Annotated[int, Field(strict=True, ge=0, le=100)] | None = None
+    max_entries: Annotated[int, Field(strict=True, gt=0)] | None = None
+
+
 class Profile(Model):
     lookback_days: Annotated[int, Field(strict=True, gt=0, le=365000)]
     arxiv: ArxivSettings
     evaluation: EvaluationSettings | None = None
+    digest: DigestSettings | None = None
 
 
 class StorageSettings(Model):

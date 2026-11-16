@@ -1,6 +1,7 @@
 """Library entry points shared by CLI and future UI."""
 
 from datetime import UTC, datetime, timedelta
+from collections.abc import Callable
 
 from slothxiv.config import Profile
 from slothxiv.models import RetrievalRun, RetrievalWindow
@@ -18,6 +19,7 @@ class ScrapeError(RuntimeError):
 def scrape(
     profile_name: str, profile: Profile, store: RetrievalStore, *,
     source: PaperSource | None = None, started_at: datetime | None = None,
+    on_run_started: Callable[[str], None] | None = None,
 ) -> RetrievalRun:
     """Retrieve into storage; failures preserve history and raise ScrapeError.
 
@@ -29,6 +31,8 @@ def scrape(
     adapter = source if source is not None else ArxivSource(profile.arxiv)
     run_id = store.start_run(profile_name, profile, adapter.name, window)
     try:
+        if on_run_started is not None:
+            on_run_started(run_id)
         for paper in adapter.fetch(window):
             # Enforce the application window even when using a different adapter.
             if window.contains(paper.updated_at):

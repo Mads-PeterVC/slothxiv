@@ -47,10 +47,20 @@ already present in storage.
 - Support an optional minimum relevance score and optional maximum entry count
   per profile. Apply the threshold before the count limit.
 - Never include weak matches merely to fill a quota. An empty digest is valid.
-- Record digest membership so future selection policies can account for papers
-  already presented. The default repeat-inclusion policy remains to be decided.
-- Define which timestamps govern each window before implementing date filtering;
-  distinguish source publication/update times from local retrieval times.
+- Record digest membership. CLI digests default to relevant papers not previously
+  presented to the selected profile. Keep presentation-history filtering separate
+  from time-window and score selection so the future GUI can show the best papers
+  over a window regardless of earlier digest inclusion. Constructing/querying a
+  ranked view must not itself mark papers as presented or read.
+- Default CLI repeat exclusion uses stable source-qualified paper identity, not
+  revision identity. A new revision alone does not make a previously presented
+  paper eligible again. Keep revision/evaluation history independently.
+- Digest selection uses source update time with timezone-aware UTC boundaries
+  `[digest_started_at - digest_lookback, digest_started_at)`, anchored once per
+  workflow. Require an explicit configured digest lookback independently of
+  retrieval lookback. Wider requested windows still exclude presented papers
+  unless repeat inclusion is explicitly requested. Keep local retrieval and
+  source publication timestamps separately.
 
 ## Architecture and boundaries
 
@@ -203,14 +213,30 @@ profile using Claude CLI. It is implemented and validated offline.
   `docs/milestones.md`. Verify Claude CLI flags and structured response handling
   before implementing the adapter.
 
+## Agreed digest milestone choices
+
+Milestone 3 library selection, preparation, delivery, and writers are implemented.
+CLI integration and final milestone acceptance remain outstanding. Its scope, acceptance criteria,
+and validation are recorded in `docs/milestones.md`.
+
+- The normal CLI workflow retrieves, evaluates eligible unseen stored candidates,
+  selects, preserves a structured digest, and renders it. Compatible evaluation
+  reuse follows milestone 2. Stored-only mode makes no external calls and reports
+  candidates lacking compatible successful evaluations.
+- `--include-seen` disables repeat exclusion while retaining time/score filters.
+  Optional score thresholds precede entry limits; empty digests remain valid.
+- Preserve digest snapshots, membership, and delivery/failure status. Mark papers
+  presented only after successful output; surface subsequent history-recording
+  failures. Required stage failures preserve progress without publishing a
+  completed digest. Failed output does not consume unseen papers.
+- Support Rich, plain, Markdown, and JSON digest writers. Re-render saved digest
+  snapshots without external calls or new presentation membership.
+- Generated introductory prose, scheduling, delivery integrations, GUI, and PDF
+  evaluation remain excluded from milestone 3.
+
 ## Decisions still to resolve
 
 - Future alignment of user ratings with the agreed evaluation score guidance.
-- Digest lookback defaults and timestamp semantics.
-- Whether digests repeat previously presented papers, and how explicit time-window
-  requests interact with that policy.
-- Initial digest output writers; Markdown and JSON are proposed. CLI workflow
-  result formats are already implemented and do not settle digest policies.
 - Cross-source deduplication and any future retrieval of historical revisions.
 
 ## Development guidance

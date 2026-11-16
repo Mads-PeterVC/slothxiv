@@ -242,7 +242,121 @@ schema changes, or arbitrary historical-run export are included.
   40-, 80-, and 120-column layouts, literal metadata, and unstyled JSON/Markdown.
 - `git diff --check`: passed. No live retrieval or model calls were made.
 
-## Later milestones
+## Milestone 3 — Persistent research digests
 
-Digest selection and rendering follow evaluation. Their concrete scope, timestamp
-semantics, output writers, and repeat-inclusion policies remain to be agreed.
+Scope, behavior, acceptance criteria, and validation agreed on 2026-11-16.
+Library selection, preparation, delivery, and writers are implemented. CLI
+integration and final milestone acceptance remain outstanding. See the
+[digest library guide](digests.md) for the implemented library workflow.
+
+### Intended outcome
+
+An unattended `slothxiv digest --profile <name>` workflow retrieves candidates,
+evaluates eligible stored papers, selects relevant papers not previously shown
+to the profile, preserves a structured digest, and renders it. Selection considers
+the independent digest window across storage, not only the latest scrape.
+Shared library selection also supports future GUI views that include previously
+presented papers without changing read or presentation history.
+
+### Agreed selection direction
+
+- CLI digest requests should return relevant papers not previously presented to
+  the selected profile.
+- Repeat exclusion uses the stable source-qualified paper identity across
+  revisions: a new revision alone does not make an already-presented paper
+  eligible again. Revision/evaluation history remains preserved separately.
+- Use source update time for digest eligibility, with the half-open UTC window
+  `[digest_started_at - digest_lookback, digest_started_at)` anchored once per
+  workflow. Require an explicit configured digest lookback, independent of
+  retrieval lookback. For example, retrieve two days but select from seven days
+  of stored papers; neither duration is an implicit default.
+- Apply window and unseen-paper filtering together. A wider explicitly requested
+  window still excludes presented papers unless repeats are explicitly requested.
+- The future GUI should support the best papers over the last X days, regardless
+  of whether those papers appeared in a CLI digest.
+- Shared selection functions must keep presentation-history filtering independent
+  of window, threshold, and ranking logic. The CLI supplies its unseen-paper
+  policy; a GUI can query the same stored papers/evaluations without that filter.
+- Keep paper read status separate from digest membership. Querying or constructing
+  a ranked view must not itself mark papers as read or presented; delivery/history
+  recording belongs to the workflow, separate from selection and rendering.
+- Implement the CLI now as the next milestone, preparing shared boundaries for
+  the GUI without implementing GUI behavior prematurely.
+
+### Included work
+
+- Pydantic digest models containing paper and evaluation snapshots sufficient for
+  rendering without another LLM call.
+- Independent per-profile digest lookback, optional minimum score, and optional
+  maximum entry count. Apply the score threshold before the count limit; preserve
+  the existing deterministic score/update-time/paper-identity ordering. Empty
+  digests are valid and weak matches are never added to meet a quota.
+- End-to-end `digest` orchestration, a stored-evaluations-only mode, and explicit
+  `--include-seen` to disable repeat exclusion while retaining other filters.
+- Shared selection, digest construction, persistence, and separate Rich, plain,
+  Markdown, and JSON writers; keep business logic outside CLI handlers.
+- Ordered SQLite migrations for digest snapshots, membership, workflow completion,
+  delivery status, and failures, preserving existing retrieval/evaluation data.
+- Saved-digest rendering from original snapshots without fetching, evaluating,
+  or creating new presentation membership.
+- User documentation and offline unit/integration tests.
+
+### Agreed workflow and failure behavior
+
+| Area | Agreement |
+| --- | --- |
+| Normal digest | Retrieve, evaluate eligible unseen candidates within the digest window, then select and render; with `--include-seen`, candidates may include earlier-presented papers |
+| Evaluation reuse | Require matching paper content, evaluation instructions, prompt/version, and agent configuration; preserve the existing evaluation history |
+| Stored-only | No external calls; select matching existing successful evaluations and report how many otherwise-eligible candidates lack them |
+| Required stage failure | Preserve retrieval/evaluation progress, exit nonzero, and do not publish a completed digest |
+| Presentation | Mark papers presented only after output completes successfully; report any subsequent history-recording failure rather than claiming success |
+| Output failure | Preserve failure/delivery provenance without marking the selected papers successfully presented |
+| Saved rendering | Use original digest snapshots, with no new retrieval, evaluation, or presentation membership |
+
+Output completion records successful writing, not proof that a human read the
+papers. External output and SQLite history cannot be one atomic transaction:
+if writing succeeds but history recording fails, report that failure and do not
+claim exactly-once delivery. Keep user read status separate.
+
+### Exclusions
+
+Generated introductory prose, scheduling, email or other delivery integrations,
+the GUI, PDF/full-paper evaluation, additional sources/agents, and cross-source
+deduplication remain outside this milestone.
+
+### Acceptance criteria
+
+- A configured profile can produce a digest through the complete workflow and
+  select eligible papers stored before the latest retrieval run.
+- Explicit independent digest windows use the agreed timestamp and boundaries;
+  thresholds precede limits and ranking is deterministic.
+- Default repeat exclusion is per-profile and spans source revisions.
+  `--include-seen` retains date/score filters; broader windows alone do not
+  enable repeats. Shared queries can include presented papers without side effects.
+- Only evaluations compatible with current inputs are used. Stored-only mode
+  makes no external calls and reports candidates omitted for missing compatible
+  evaluations. An empty result remains valid.
+- Paper/evaluation snapshots, digest membership, and completion/delivery history
+  persist. Required stage and writer failures do not consume unseen papers.
+  Post-output history failures are surfaced with nonzero status.
+- All four output writers render the structured digest without invoking an LLM;
+  a saved digest reproduces its original content after underlying papers, profiles,
+  or evaluations change, without creating new presentation membership.
+- Installed usage works outside the repository with explicit/configured paths,
+  and existing databases migrate without losing history.
+
+### Validation
+
+- Unit tests cover window edges, latest revision identity, thresholds before
+  limits, deterministic ordering, repeat policy/overrides, compatible evaluation
+  selection, and structured digest/writer behavior.
+- Offline integration tests exercise real temporary SQLite storage, fixture
+  retrieval and agent subprocess boundaries, full orchestration, stored-only
+  omission reporting, independent retrieval/digest windows, empty digests,
+  per-profile membership, stage/output/history-recording failures, migrations,
+  and immutable saved-digest rendering.
+- Run `uv run --group dev pytest`, `uv build`, and
+  `uv run --group docs zensical build --strict`. Verify installed CLI behavior
+  outside the repository; inspect representative Rich/Markdown/JSON output.
+- No live network or paid model calls in default validation. Any live trial
+  remains explicit and opt-in.

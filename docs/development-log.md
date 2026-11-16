@@ -12,6 +12,139 @@ earlier entries intact; describe later decisions in new entries and explicitly
 correct factual mistakes when necessary. Never include credentials or private
 profile contents.
 
+## 2026-11-16 — Implement digest library and presentation history
+
+### Changes and rationale
+
+- Added validated digest settings/models, side-effect-free window/repeat/score
+  selection, and library preparation using shared retrieval/evaluation services.
+- Added schema 3 for snapshots, workflow status, deliveries, and per-profile stable
+  presentation identities. Presentation commits only after output succeeds; replay
+  retains original snapshots without creating new presentation membership.
+- Added Rich/plain/Markdown/JSON library writers and broken-pipe propagation,
+  preserving delivery failure provenance. Added offline library, persistence,
+  migration, snapshot, and writer tests plus a library guide.
+- Kept the existing CLI commands operational. The digest CLI integration and final
+  milestone acceptance remain for the next change set.
+
+### Validation
+
+- Independently validated this library-only snapshot: 177 tests passed in 3.40
+  seconds; `uv run --group docs zensical build --strict` passed with no issues.
+- No live source/model calls or personal configuration/storage changes.
+
+### Remaining work
+
+- Add the digest CLI and its integration tests and complete the user guide and
+  milestone acceptance documentation.
+
+## 2026-11-16 — Finalize milestone 3 scope and digest workflow policies
+
+### Changes and rationale
+
+- Recorded approval of the remaining digest scope and policies: complete workflow,
+  matching evaluation reuse, stored-only omission reporting, `--include-seen`,
+  preserved stage progress without publishing failed workflows, presentation only
+  after successful output, surfaced history-recording failures, and saved-snapshot
+  rendering without external calls or new membership.
+- Finalized milestone 3's intended outcome, included work, exclusions, acceptance
+  criteria, and offline validation in `docs/milestones.md`; updated `AGENTS.md`
+  accordingly. Rich/plain/Markdown/JSON writers and optional score/count limits
+  are included; prose generation, scheduling, delivery integrations, GUI, and PDF
+  evaluation are excluded.
+- Clarified that output completion is not user read status and cannot guarantee
+  an atomic external-output/SQLite-history transaction. No implementation changed.
+
+### Validation
+
+- Reviewed the final milestone against the approved scope and all preceding
+  selection, revision, window, and CLI/GUI decisions.
+- Runtime tests were not run for these documentation-only planning changes.
+- `uv run --group docs zensical build --strict`: passed with no issues.
+- `git diff --check`: passed.
+
+### Remaining questions and limitations
+
+- Milestone 3 is agreed but not implemented. Concrete option/configuration names
+  beyond `--include-seen`, schema design, and writer mechanics are implementation
+  details to document; raise any discovered conflicts with the agreed behavior.
+- Future user-rating calibration and cross-source deduplication remain outside
+  this milestone.
+
+## 2026-11-16 — Agree independent digest windows and timestamp semantics
+
+### Changes and rationale
+
+- Recorded approval of digest selection by source update time, using an explicit
+  configured digest lookback independent of retrieval lookback. The UTC window
+  uses the same half-open boundaries as retrieval, anchored once at digest start.
+- Wider explicit windows retain the unseen-paper filter unless repeat inclusion
+  is explicitly requested. The two-day retrieval/seven-day selection example is
+  illustrative, not a duration default.
+- Updated `AGENTS.md` and milestone 3 planning notes. No runtime code changed.
+
+### Validation
+
+- Reviewed the changes against the approved window proposal and the existing
+  UTC boundary and separate retrieval/digest requirements.
+- No runtime tests were run for these documentation-only planning changes.
+- `uv run --group docs zensical build --strict`: passed with no issues.
+- `git diff --check`: passed.
+
+### Remaining questions and limitations
+
+- Final workflow scope, exact CLI options, evaluation eligibility, stored-only
+  omissions, and stage-failure/output-delivery semantics still need agreement.
+
+## 2026-11-16 — Exclude presented papers across revisions by default
+
+### Changes and rationale
+
+- Recorded agreement that new revisions alone do not warrant immediate repeat
+  inclusion in CLI digests. Exclusion uses stable source-qualified paper identity
+  within the selected profile, independently of revision and evaluation history.
+- Updated `AGENTS.md` and milestone 3 planning notes; no runtime behavior changed.
+
+### Validation
+
+- Reviewed the decision against stable paper identity, preserved revision history,
+  and the agreed separation of CLI digest policy from future GUI selection.
+- Runtime tests are unnecessary for these documentation-only planning changes.
+- `uv run --group docs zensical build --strict`: passed with no issues.
+- `git diff --check`: passed.
+
+### Remaining questions and limitations
+
+- Explicit repeat overrides, digest window semantics, evaluation eligibility,
+  failure/delivery behavior, and final milestone acceptance criteria remain open.
+
+## 2026-11-16 — Distinguish CLI digest selection from future GUI views
+
+### Changes and rationale
+
+- Recorded the user's preference for CLI digests to show relevant papers not
+  previously presented, while the future GUI should show the best papers over
+  a chosen time window regardless of earlier digest inclusion.
+- Updated `AGENTS.md` and added milestone 3 planning notes. Presentation-history
+  filtering must be separate from shared window/score selection, and querying
+  a ranked view must not itself mark papers presented or read. This preserves
+  the existing distinction between digest membership and user read status.
+- Kept the remainder of the proposed digest scope and policies explicitly under
+  discussion. No digest or GUI implementation was added.
+
+### Validation
+
+- Reviewed the planning changes against the user's CLI/GUI distinction and
+  existing requirements for shared application functions and independent read state.
+- `uv run --group docs zensical build --strict`: passed with no issues.
+- `git diff --check`: passed. Runtime tests were not run for documentation-only
+  planning changes.
+
+### Remaining questions and limitations
+
+- Revision re-inclusion, CLI overrides, window semantics, evaluation eligibility,
+  failure/delivery semantics, and final milestone acceptance criteria remain open.
+
 ## 2026-11-16 — Organize implementation into focused commits
 
 ### Changes and rationale
