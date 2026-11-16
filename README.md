@@ -2,7 +2,8 @@
 
 A Python tool for retrieving research papers for named profiles and preserving
 discovery and evaluation history in SQLite. Claude CLI can evaluate and rank
-stored candidates. Digest generation is planned but not yet implemented.
+stored candidates. The digest command combines retrieval, evaluation, and selection
+of relevant papers not previously presented to the profile.
 
 ## Retrieve papers
 
@@ -49,6 +50,29 @@ Interactive output uses Rich for readable paper panels. Use `--format plain`,
 `--format markdown`, or `--format json` for undecorated or structured output;
 redirected output defaults to plain text. See [CLI output formats](docs/output.md)
 for downstream usage and error handling.
+
+## Produce a digest
+
+Add independent digest settings to a profile with retrieval and evaluation settings:
+
+```toml
+[profiles.graphs.digest]
+lookback_days = 7
+min_score = 75
+max_entries = 10
+```
+
+```sh
+slothxiv digest --config /absolute/path/to/config.toml --profile graphs
+slothxiv digest --config /absolute/path/to/config.toml --profile graphs --stored-only --format markdown
+slothxiv digest --saved DIGEST_ID --database /absolute/path/to/slothxiv.sqlite3 --format json
+```
+
+The digest window is independent of retrieval. `--stored-only` makes no external
+calls and reports missing compatible evaluations. `--include-seen` allows repeats;
+`--lookback-days` overrides the digest window. Saved snapshots can be rendered
+again without altering presentation membership. See the [digest guide](docs/digests.md)
+for selection, output completion, history, and library use.
 
 Project requirements and agent instructions are in [AGENTS.md](AGENTS.md).
 Development context is recorded in the [development log](docs/development-log.md).

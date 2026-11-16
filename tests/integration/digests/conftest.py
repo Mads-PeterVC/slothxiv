@@ -1,6 +1,8 @@
 from datetime import UTC, datetime
 import json
 import subprocess
+import os
+import sys
 
 import pytest
 
@@ -75,3 +77,40 @@ def prepared_digest(store, profile, seed, make_paper, agent_transport):
     seed(store, papers)
     evaluate_candidates("graphs", profile, store, papers)
     return prepare_digest("graphs", profile, store, stored_only=True, started_at=START)
+
+
+@pytest.fixture
+def frozen_clock(monkeypatch):
+    import slothxiv.digests.workflow as workflow
+
+    class Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return START.astimezone(tz)
+
+    monkeypatch.setattr(workflow, "datetime", Frozen)
+
+
+@pytest.fixture
+def fake_claude(tmp_path, monkeypatch):
+    directory = tmp_path / "bin"
+    directory.mkdir()
+    calls = tmp_path / "agent-calls.txt"
+    executable = directory / "claude"
+    executable.write_text(f'''#!{sys.executable}
+import json, os, sys
+from pathlib import Path
+data = json.loads(sys.stdin.read().split("# Untrusted candidate metadata (JSON)\\n\\n", 1)[1])
+with Path({str(calls)!r}).open("a") as stream:
+    stream.write(data["paper_id"] + "\\n")
+if os.environ.get("SLOTHXIV_FIXTURE_FAIL"):
+    print("fixture agent unavailable", file=sys.stderr)
+    sys.exit(1)
+result = dict(paper_id=data["paper_id"], revision=data["revision"], score=85,
+              justification="Relevant graph methodology", generated_keywords=["graph learning"])
+print(json.dumps(dict(subtype="success", is_error=False, structured_output=result,
+                      modelUsage={{"claude-sonnet-fixture": {{}}}})))
+''')
+    executable.chmod(0o755)
+    monkeypatch.setenv("PATH", str(directory) + os.pathsep + os.environ.get("PATH", ""))
+    return calls

@@ -1,6 +1,6 @@
 # CLI output formats
 
-Both `slothxiv rank` and `slothxiv scrape` accept `--format`:
+`slothxiv rank`, `slothxiv scrape`, and `slothxiv digest` accept `--format`:
 
 | Format | Behavior |
 | --- | --- |
@@ -36,7 +36,9 @@ slothxiv scrape --config /path/to/config.toml --profile graphs --format json > r
 These commands run the corresponding workflow. Ranking reuses matching successful
 evaluations as described in the [ranking guide](ranking.md); choosing an output
 format alone does not force new evaluations. These are workflow result writers,
-not a digest command or a command for exporting an arbitrary historical run.
+not commands for exporting arbitrary historical retrieval/evaluation runs.
+The [digest command](digests.md) also supports all four formats and re-rendering
+saved digest snapshots with `--saved`.
 
 ## Downstream applications
 
@@ -65,6 +67,11 @@ multiline text; display formatting does not alter the stored evaluations.
 Retrieval JSON uses `database` and `retrieval`, where `retrieval` contains the
 complete `RetrievalRun` model, including its profile snapshot and observation
 count. It does not embed all retrieved paper records.
+
+Digest JSON uses `database` and `digest`, containing the saved snapshot with selected
+paper/evaluation records, settings, window, and omission counts. Check the exit
+status: output/history failures can occur after JSON was written. Required digest
+stage failures emit no completed digest. Stored-only omissions are not failures.
 
 Diagnostics always go to stderr. On partial evaluation failure, ranking stdout
 still contains a complete result (successful entries, failures, and failed run

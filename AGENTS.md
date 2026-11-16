@@ -6,8 +6,9 @@ slothxiv is a Python tool for finding, evaluating, and ranking research papers
 according to a user's research interests. It should support an unattended command
 that fetches candidates, evaluates them using an LLM, and produces a digest.
 
-Milestones 1 and 2 are complete: named-profile arXiv retrieval, Claude CLI
-evaluation/ranking, and SQLite history are implemented and validated offline.
+Milestones 1–3 are complete: named-profile arXiv retrieval, Claude CLI
+evaluation/ranking, persistent research digests, and SQLite history are implemented
+and validated offline.
 This document records the agreed direction;
 it does not authorize
 implementing the entire roadmap. Discuss unresolved product decisions before
@@ -215,8 +216,7 @@ profile using Claude CLI. It is implemented and validated offline.
 
 ## Agreed digest milestone choices
 
-Milestone 3 library selection, preparation, delivery, and writers are implemented.
-CLI integration and final milestone acceptance remain outstanding. Its scope, acceptance criteria,
+Milestone 3 is implemented and validated offline. Its full scope, acceptance criteria,
 and validation are recorded in `docs/milestones.md`.
 
 - The normal CLI workflow retrieves, evaluates eligible unseen stored candidates,

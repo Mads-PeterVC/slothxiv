@@ -12,6 +12,75 @@ earlier entries intact; describe later decisions in new entries and explicitly
 correct factual mistakes when necessary. Never include credentials or private
 profile contents.
 
+## 2026-11-16 — Organize milestone 3 into focused commits
+
+- Separated the independently usable digest library/persistence/writer changes
+  from the digest CLI, CLI tests, and final user documentation. Temporary commit
+  snapshots preserve the final source files and keep each commit usable.
+- Validation: the library snapshot passed 177 tests and a strict documentation
+  build; the final implementation passed all 188 tests in 3.90 seconds.
+  Whitespace checks passed. Local profiles, databases, and generated artifacts
+  remain excluded. No runtime behavior changed during commit preparation.
+
+## 2026-11-16 — Complete milestone 3 persistent research digests
+
+### Changes and rationale
+
+- Added validated per-profile digest settings with explicit independent lookback,
+  optional score threshold and entry limit, structured digest snapshots, and pure
+  latest-revision/window/repeat/score selection functions for CLI and future GUI use.
+- Added digest preparation orchestration reusing retrieval and evaluation services.
+  One timestamp anchors separate retrieval/digest windows; only eligible candidates
+  are evaluated. Stored-only makes no external calls and reports missing compatible
+  evaluations. Stage-start hooks preserve child history links on interruptions.
+- Added schema 3 as an ordered migration preserving existing history. Digest runs,
+  snapshot membership, deliveries/replays, and stable per-profile presentation
+  records are separate. Preparation does not mark papers presented. After flushed
+  output, one SQLite transaction completes delivery and records presentation.
+- Added the `digest` CLI with stored-only, include-seen, window override, and saved
+  rendering. Replays use original snapshots without current profile requirements,
+  external calls, new presentation membership, or changes to original run status.
+- Added Rich/plain/Markdown/JSON digest writers, including safe Markdown paper
+  links and distinct source/generated keywords. Rich broken pipes propagate through
+  application failure handling rather than redirecting process-wide stdout.
+  Stage, output, flush, and post-output history failures preserve provenance and
+  do not falsely consume unseen papers or claim successful delivery.
+- Added the digest guide, README/site/output updates, completion evidence, and
+  current instruction updates. Personal profiles and databases were untouched.
+
+### Validation
+
+- `uv run --group dev pytest`: 188 passed in 4.25 seconds. Added offline coverage
+  for full fixture subprocess workflows, stored-only omissions/compatibility,
+  independent windows/boundaries, threshold-before-limit ordering, repeat exclusion
+  across revisions and profiles, explicit overrides, snapshot immutability after
+  changes to papers/criteria/evaluations, replay semantics, migrations from schemas
+  1/2, interruptions, abandoned work, and atomic rollback on output/history failures.
+- An initial full-suite run exposed the existing migration test's fixed schema-2
+  assertion; updated it to verify the latest schema and added schema-2 evaluation
+  preservation coverage. The final full suite passes.
+- `uv build`: source distribution and wheel built successfully.
+- Installed the wheel offline as a uv tool in temporary tool/bin directories using
+  Python 3.12 and cached dependencies. Stored-only JSON creation and saved Markdown
+  rendering passed outside the repository without Claude credentials or calls.
+- Inspected synthetic 80-column Rich and Markdown digests and checked the complete
+  JSON round-trip. Automated rendering checks cover 40/80/120-column layouts.
+- `uv run --group docs zensical build --strict`: passed with no issues, including
+  the final digest guide and completion documentation.
+- `git diff --check`: passed.
+
+### Remaining questions and limitations
+
+- Milestone 3 and the first unattended digest workflow are complete; GUI, generated
+  introductory prose, scheduling, delivery integrations, and full-paper evaluation
+  remain future work. No live arXiv or paid Claude calls were made.
+- Concurrent new digests can select overlapping unseen papers; run them sequentially
+  per profile. Recovery of abandoned runs and exactly-once delivery are not included.
+  Output may succeed before history recording fails; that case exits nonzero and
+  is distinguished in delivery diagnostics. Saved rendering never adds membership.
+- Existing model-alias reuse limitations remain; score quality still requires
+  assessment against live profile examples.
+
 ## 2026-11-16 — Implement digest library and presentation history
 
 ### Changes and rationale

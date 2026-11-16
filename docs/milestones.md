@@ -245,9 +245,8 @@ schema changes, or arbitrary historical-run export are included.
 ## Milestone 3 — Persistent research digests
 
 Scope, behavior, acceptance criteria, and validation agreed on 2026-11-16.
-Library selection, preparation, delivery, and writers are implemented. CLI
-integration and final milestone acceptance remain outstanding. See the
-[digest library guide](digests.md) for the implemented library workflow.
+Completed on 2026-11-16 and validated offline. See the [digest guide](digests.md)
+for configuration, execution, failure semantics, history, and library use.
 
 ### Intended outcome
 
@@ -360,3 +359,34 @@ deduplication remain outside this milestone.
   outside the repository; inspect representative Rich/Markdown/JSON output.
 - No live network or paid model calls in default validation. Any live trial
   remains explicit and opt-in.
+
+### Implemented configuration and commands
+
+- Profiles have optional `digest` settings with required positive integer
+  `lookback_days`, optional integer `min_score` (0–100), and optional positive
+  integer `max_entries`. Existing retrieval/ranking profiles remain compatible.
+- `digest --profile NAME` orchestrates the full workflow; `--stored-only` uses
+  existing compatible evaluations, `--include-seen` enables repeats, and
+  `--lookback-days` overrides only the configured digest window.
+- `digest --saved DIGEST_ID` renders original snapshots with no selection options,
+  profile requirement, external calls, or new presentation membership.
+- Existing `--config`, `--database`, and all output format options apply. Output
+  is flushed before transactional presentation recording. Schema 3 adds separate
+  workflow, snapshot/membership, delivery, and stable presentation-history tables.
+
+### Completion evidence
+
+- `uv run --group dev pytest`: 188 passed in 4.25 seconds, including fixture-agent
+  executable CLI runs, independent windows, compatibility/omissions, repeat policy,
+  saved-snapshot immutability, schema upgrades, stage/writer/flush/history failures,
+  interrupted/abandoned work, and all output formats at multiple terminal widths.
+- `uv build`: source distribution and wheel built successfully.
+- An isolated uv-tool wheel installation ran stored-only JSON digest creation and
+  saved Markdown rendering outside the repository using temporary configuration
+  and storage. Representative Rich/Markdown output and JSON round-trip were checked.
+- Strict documentation build and whitespace checks are recorded in the development log.
+
+No live source or model calls were performed. Output and history are not an atomic
+external transaction, and concurrent new digests can overlap; run them sequentially
+per profile. Scheduling, GUI, user read/rating state, recovery of abandoned work,
+and exactly-once delivery remain outside this milestone.

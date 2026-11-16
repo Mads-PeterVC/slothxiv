@@ -2,7 +2,9 @@
 
 Milestone 2 evaluates stored titles, abstracts, and metadata against a named
 profile's research interests. It preserves evaluations in SQLite and prints a
-ranked list. It does not fetch PDFs or construct digests.
+ranked list. It does not fetch PDFs. The separate [digest workflow](digests.md)
+selects stored candidates and matching evaluations using its own time window
+and presentation-history policy.
 
 ## Prerequisites and configuration
 
@@ -70,7 +72,7 @@ prints the database's absolute path, run ID/status, titles, identifiers, scores,
 justifications, links, generated keywords, and whether evaluations were reused.
 Scores order the results descending, then source update time descending, then
 source-qualified identifier ascending. Weak matches are shown with their scores;
-digest thresholds and entry limits belong to a later milestone.
+digest thresholds and entry limits are applied by the separate digest workflow.
 
 Interactive terminals use Rich paper panels with prominent scores, separated
 metadata, and wrapped justifications. Use `--format plain`, `--format markdown`,
@@ -182,6 +184,7 @@ sqlite3 -readonly -header -column /path/to/slothxiv.sqlite3 \
   "SELECT run_id, profile_name, status, candidate_count, error FROM evaluation_runs;"
 ```
 
-A dedicated history command, generated digest files, and user read/rating state
-remain outside this milestone. Live checks are opt-in; default tests use fixture
+A dedicated history command and user read/rating state remain outside this
+milestone. Digest snapshots can be written or re-rendered in multiple formats.
+Live checks are opt-in; default tests use fixture
 subprocesses and temporary storage without Claude credentials or paid calls.

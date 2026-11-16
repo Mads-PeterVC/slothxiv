@@ -5,14 +5,12 @@ revisions, and retrieval history in SQLite. The `scrape` command and matching
 library workflow are implemented. Claude CLI evaluation and the `rank` command
 score stored candidates and preserve evaluation history. See the
 [retrieval guide](retrieval.md) and [ranking guide](ranking.md) for installation,
-configuration, and use.
+configuration, and use. The [digest workflow](digests.md) combines retrieval,
+evaluation, and selection of previously unpresented papers, preserving original
+snapshots and presentation history.
 
-The complete digest CLI workflow remains under development. Full-paper
-evaluation and a GUI are outside the initial scope.
-
-The [digest library](digests.md) now supports stored-paper selection, structured
-snapshots, preparation, output writers, and presentation history. The milestone 3
-CLI integration and final acceptance checks remain outstanding.
+Full-paper evaluation, generated digest introductions, and a GUI remain outside
+the implemented scope.
 
 ## Project memory
 
