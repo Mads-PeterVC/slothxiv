@@ -390,3 +390,92 @@ No live source or model calls were performed. Output and history are not an atom
 external transaction, and concurrent new digests can overlap; run them sequentially
 per profile. Scheduling, GUI, user read/rating state, recovery of abandoned work,
 and exactly-once delivery remain outside this milestone.
+
+## Milestone 4 — Local research browser
+
+Scope and behavior agreed on 2026-11-16. NiceGUI selected on 2026-11-16.
+Implementation and automated validation are in progress. Real-browser visual
+verification is required before declaring completion.
+
+### Intended outcome
+
+A locally launched GUI lets the user select a profile, browse the best stored
+papers over the last X days, inspect paper/evaluation details, and explicitly
+mark papers read or unread. Earlier digest inclusion does not exclude papers.
+Browsing makes no source or model calls and does not create presentation history.
+
+### Included work
+
+- Local launch entry point with configurable configuration/database paths,
+  independent of the working directory. Isolate GUI dependencies/integration
+  so existing CLI/library usage does not require the GUI.
+- Profile selection, a source-update-time window control, minimum score control,
+  and existing deterministic score/update-time/paper-identity ranking.
+- Shared application/query functions using current paper content, evaluation
+  instructions, prompt/version, and agent configuration to identify compatible
+  successful evaluations. Keep business logic outside UI callbacks.
+- A ranked list showing titles, scores, dates, and read status, and a detail view
+  showing abstracts, justifications, authors, paper links, source keywords, and
+  generated keywords as distinct fields.
+- Clear empty states and reporting of candidates lacking compatible evaluations.
+- Explicit persisted read/unread controls, validated application data, and an
+  ordered SQLite migration preserving retrieval, evaluation, and digest history.
+- User documentation and offline application/storage/UI validation.
+
+### Agreed behavior and boundaries
+
+- A GUI view shows the best papers within its selected window regardless of
+  previous digest membership, using compatible successful evaluations and the
+  same deterministic ranking as existing workflows.
+- Use source update time and half-open UTC boundaries, consistent with digests.
+  Reading stored data does not fetch, evaluate, create a digest, record output
+  delivery, mark papers presented, or automatically mark papers read.
+- Read status belongs to stable source-qualified paper identity, shared across
+  profiles. New revisions retain that status. Only explicit user actions change it.
+  Computed relevance scores and profile-specific evaluations remain separate.
+- Data access is limited to stored papers/evaluations and explicit read-status
+  writes. Retrieval and evaluation remain CLI operations for this milestone.
+- NiceGUI is the selected framework, isolated behind shared Python application
+  services. Raise any implementation choices that would change product behavior.
+
+### Exclusions
+
+User relevance ratings, score-comparison analysis, scheduling, GUI retrieval or
+evaluation/digest controls, additional sources/agents, full-paper/PDF evaluation,
+remote hosting, and multi-user account management remain outside this milestone.
+
+### Acceptance criteria
+
+- A local browser can open configured storage, select a named profile, and display
+  correctly filtered/ranked compatible results with useful details and empty states.
+- Date/score controls follow shared selection logic, include earlier-presented
+  papers, and clearly report missing compatible evaluations.
+- Browsing has no effects on read state, digest membership, or presentation/delivery
+  history, and performs no retrieval or model execution.
+- Explicit read/unread actions persist across restarts and profile changes, and
+  across revisions of the same source-qualified paper. Other papers are unaffected.
+- Existing databases migrate without loss of retrieval/evaluation/digest history;
+  CLI usage and the package remain usable without the optional GUI integration.
+- Launch and documented paths work outside the repository; external metadata is
+  displayed safely rather than treated as executable content or UI instructions.
+
+### Validation
+
+- Offline unit/integration tests cover profile selection, window boundaries,
+  score filtering and tie-breaking, compatible evaluation selection, missing/empty
+  states, inclusion of presented papers, and absence of workflow side effects.
+- Use temporary SQLite storage to test read/unread persistence across profiles,
+  revisions, and reopening, plus migration/history preservation and failure paths.
+- Verify the chosen GUI's local launch, widget interactions, paper/detail views,
+  and read controls against fixture data without credentials or paid/network calls.
+  Inspect representative populated and empty views in a browser.
+- Run the full default pytest suite, relevant GUI checks, `uv build`, and
+  `uv run --group docs zensical build --strict`. Verify installed launch outside
+  the repository and CLI operation without the GUI extra.
+
+### Library implementation status
+
+Shared browsing models/services, successful-evaluation matching, schema 4, and
+explicit read-status persistence are implemented without GUI dependencies. CLI
+and NiceGUI integration are assembled in the next commit. Full milestone
+acceptance, including real-browser verification, remains outstanding.

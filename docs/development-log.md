@@ -12,6 +12,58 @@ earlier entries intact; describe later decisions in new entries and explicitly
 correct factual mistakes when necessary. Never include credentials or private
 profile contents.
 
+## 2026-11-17 — Add shared research browsing and persistent read status
+
+### Changes and rationale
+
+- Added framework-independent browser query/result/read models and application
+  services for stored-paper filtering, compatible evaluations, deterministic
+  ordering, and clear missing/empty states. Presented papers remain included.
+- Shared evaluation lookup with stored-only digests and added schema 4 for explicit
+  global read/unread status under stable source-qualified identity. Read actions
+  survive profile/revision changes and use short-lived transactional connections.
+- Added offline selection, side-effect, migration, source-identity, persistence,
+  and failure-path checks. NiceGUI presentation, its optional dependencies, and
+  GUI launch are assembled in the following focused commit.
+
+### Validation
+
+- Backend-only snapshot: `uv run --group dev pytest` passed all 204 tests in 6.15
+  seconds without NiceGUI. Its strict documentation build passed with no issues.
+- No live paper/model calls or personal data changes. Full milestone 4 acceptance,
+  including the previously blocked browser inspection, remains outstanding.
+
+## 2026-11-16 — Agree milestone 4 local research browser
+
+### Changes and rationale
+
+- Recorded approval of a stored-data research browser with profile/window/score
+  controls, ranked paper lists, detail views, clear missing/empty states, and
+  explicit persisted read/unread controls. The GUI includes previously presented
+  papers and uses compatible existing evaluations without source or model calls.
+- Read status uses stable source-qualified paper identity, shared across profiles
+  and retained across revisions. Browsing itself does not change read state,
+  digest membership, or presentation history.
+- Added milestone 4 scope, exclusions, acceptance criteria, and validation to
+  `docs/milestones.md` and updated `AGENTS.md`. Keep GUI integration optional and
+  business logic in shared application functions. Ratings, analysis, scheduling,
+  and GUI workflow controls remain outside scope.
+- Panel remains a candidate pending suitability verification; framework selection
+  was not implied by approval of the product scope. No runtime code changed.
+
+### Validation
+
+- Reviewed the milestone against the approved browser proposal and shared
+  read-status decision. Runtime tests were not run for documentation-only planning.
+- `uv run --group docs zensical build --strict`: passed with no issues.
+- `git diff --check`: passed.
+
+### Remaining questions and limitations
+
+- Milestone 4 is agreed but not implemented. Verify the GUI framework, then
+  document concrete launch/configuration/UI details during implementation; raise
+  any discovered conflicts with the agreed product behavior.
+
 ## 2026-11-16 — Organize milestone 3 into focused commits
 
 - Separated the independently usable digest library/persistence/writer changes

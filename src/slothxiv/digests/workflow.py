@@ -8,7 +8,7 @@ from slothxiv.config import Profile
 from slothxiv.digests import Digest
 from slothxiv.digests.selection import eligible_papers, select_entries
 from slothxiv.evaluation import EvaluationAgent, EvaluationRecord
-from slothxiv.evaluation.prompts import build_request, reuse_key
+from slothxiv.evaluation.reuse import matching_evaluations
 from slothxiv.evaluation.workflow import evaluate_candidates
 from slothxiv.models import RetrievalWindow
 from slothxiv.sources import PaperSource
@@ -60,10 +60,7 @@ def prepare_digest(profile_name: str, profile: Profile, store: DigestStore, *,
                                    f"see evaluation run {evaluation_id}")
             records = [entry.evaluation for entry in ranked.entries]
         else:
-            for paper in candidates:
-                record = store.find_evaluation(reuse_key(build_request(paper, profile.evaluation.instructions), identity))
-                if record is not None:
-                    records.append(record)
+            records = matching_evaluations(candidates, profile, store, identity)
         digest = Digest(
             digest_id=digest_id, profile_name=profile_name, profile_snapshot=profile.model_dump(mode="json"),
             agent_identity=identity, window=window, created_at=datetime.now(UTC),

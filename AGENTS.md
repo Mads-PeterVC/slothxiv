@@ -173,8 +173,8 @@ The agreed scope and validation are recorded in `docs/milestones.md`.
 
 ## Future scope
 
-- A lightweight GUI, currently envisaged using Panel, with profile selection,
-  ranked paper lists, read markers, and user relevance ratings.
+- Further research-browser features beyond milestone 4, including user relevance
+  ratings. The selected GUI framework is NiceGUI.
 - Analysis comparing user ratings with computed relevance scores.
 - Additional paper sources, including potentially bioRxiv.
 - Additional CLI or direct API agent adapters.
@@ -233,6 +233,28 @@ and validation are recorded in `docs/milestones.md`.
   snapshots without external calls or new presentation membership.
 - Generated introductory prose, scheduling, delivery integrations, GUI, and PDF
   evaluation remain excluded from milestone 3.
+
+## Agreed research browser milestone choices
+
+Milestone 4 uses NiceGUI, selected on 2026-11-16. Shared browsing/read-state
+services are implemented; the optional GUI integration is assembled separately.
+Full milestone acceptance and real-browser visual verification remain outstanding.
+Keep application services independent of NiceGUI.
+
+- Provide profile selection, source-update-time window control, minimum score,
+  and deterministic ranking of compatible successful evaluations. Include papers
+  already presented in digests and report candidates lacking compatible evaluations.
+- Show a ranked list with titles, scores, dates, and read status, plus details
+  containing abstracts, justifications, authors, links, and distinct source and
+  generated keywords.
+- Persist explicit read/unread changes under stable source-qualified paper identity,
+  shared across profiles and retained across revisions. Browsing itself changes
+  neither read state nor digest/presentation membership.
+- Read existing storage only except for explicit read-status updates. Retrieval,
+  evaluation, and digest workflows remain CLI operations in this milestone.
+- Ratings, score-comparison analysis, scheduling, and GUI workflow controls are
+  excluded. Keep the GUI integration isolated so the package remains usable
+  without it. Full scope and validation are in `docs/milestones.md`.
 
 ## Decisions still to resolve
 

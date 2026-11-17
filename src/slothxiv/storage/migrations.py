@@ -82,6 +82,12 @@ MIGRATIONS: tuple[tuple[str, ...], ...] = ((
         FOREIGN KEY(source, source_id) REFERENCES papers(source, source_id),
         FOREIGN KEY(first_digest_id) REFERENCES digests(digest_id))""",
     "CREATE INDEX digest_profile_history ON digest_runs(profile_name, started_at)",
+), (
+    """CREATE TABLE paper_read_status (
+        source TEXT NOT NULL, source_id TEXT NOT NULL,
+        is_read INTEGER NOT NULL CHECK(is_read IN (0,1)), updated_at TEXT NOT NULL,
+        PRIMARY KEY(source, source_id),
+        FOREIGN KEY(source, source_id) REFERENCES papers(source, source_id))""",
 ))
 
 

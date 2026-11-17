@@ -199,4 +199,4 @@ def test_schema_two_migrates_without_losing_evaluations(tmp_path, profile, seed,
         assert current.list_papers() == [paper]
         assert current.list_digest_runs() == []
     with sqlite3.connect(path) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == len(migrations.MIGRATIONS)
