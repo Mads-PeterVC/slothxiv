@@ -174,7 +174,7 @@ The agreed scope and validation are recorded in `docs/milestones.md`.
 ## Future scope
 
 - Further research-browser features beyond milestone 4, including user relevance
-  ratings. The selected GUI framework is NiceGUI.
+  ratings. The current optional GUI implementation uses NiceGUI.
 - Analysis comparing user ratings with computed relevance scores.
 - Additional paper sources, including potentially bioRxiv.
 - Additional CLI or direct API agent adapters.
@@ -236,10 +236,10 @@ and validation are recorded in `docs/milestones.md`.
 
 ## Agreed research browser milestone choices
 
-Milestone 4 uses NiceGUI, selected on 2026-11-16. Shared browsing/read-state
-services are implemented; the optional GUI integration is assembled separately.
-Full milestone acceptance and real-browser visual verification remain outstanding.
-Keep application services independent of NiceGUI.
+Milestone 4 uses NiceGUI, selected on 2026-11-16. The implementation and automated
+validation are in progress; browser visual verification remains required before
+marking the milestone complete. Keep browsing/read-state services independent of
+NiceGUI and the integration optional.
 
 - Provide profile selection, source-update-time window control, minimum score,
   and deterministic ranking of compatible successful evaluations. Include papers

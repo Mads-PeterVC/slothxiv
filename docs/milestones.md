@@ -473,9 +473,30 @@ remote hosting, and multi-user account management remain outside this milestone.
   `uv run --group docs zensical build --strict`. Verify installed launch outside
   the repository and CLI operation without the GUI extra.
 
-### Library implementation status
+### Implemented interface and automated validation
 
-Shared browsing models/services, successful-evaluation matching, schema 4, and
-explicit read-status persistence are implemented without GUI dependencies. CLI
-and NiceGUI integration are assembled in the next commit. Full milestone
-acceptance, including real-browser verification, remains outstanding.
+- NiceGUI 4 is an optional `gui` extra. `slothxiv gui` accepts configuration and
+  database overrides, an optional initial profile, local port (default 8080),
+  and `--no-open`. It binds only to `127.0.0.1` with development reload disabled.
+- Shared browsing models/services and compatible-evaluation lookup have no GUI
+  dependency. Schema 4 adds global stable-identity read state with transactional
+  writes. Existing histories and stored-only digest behavior are preserved.
+- The interface has profile/window/score controls, selectable paginated results,
+  literal-text details, explicit read/unread controls, and missing/empty/error states.
+  Initial filters use configured digest settings when present, otherwise retrieval
+  lookback and no score threshold. GUI results have no digest entry-count limit.
+- Full offline suite with GUI dependencies: 217 passed in 4.80 seconds. A fresh
+  environment without NiceGUI passed 210 tests with the optional UI module skipped.
+  Local JS/CSS/font serving, UI interactions, failures, migrations, and shared read
+  state are tested with temporary storage and no source/model calls.
+- Package build and strict documentation build passed. Isolated base-wheel CLI
+  help works without NiceGUI, and missing GUI support has an actionable diagnostic.
+  The GUI-enabled wheel starts outside the repository and returns a valid empty
+  page from temporary storage over localhost HTTP.
+
+### Outstanding acceptance
+
+Real-browser inspection of populated and empty views remains blocked: the computer
+use tool reported "Computer Use permissions are not granted". Automated simulated
+UI and HTTP/resource checks do not replace that visual/interaction acceptance
+check. Milestone 4 remains open until browser verification is completed.

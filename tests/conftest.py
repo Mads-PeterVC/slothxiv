@@ -2,9 +2,14 @@
 
 from copy import deepcopy
 from pathlib import Path
+from importlib.util import find_spec
 from xml.etree import ElementTree as ET
 
 import pytest
+
+# Optional UI tests use NiceGUI's in-process user simulation, never a live service.
+pytest_plugins = (("nicegui.testing.user_plugin",)
+                  if find_spec("nicegui") and find_spec("pytest_asyncio") else ())
 
 
 @pytest.fixture(autouse=True)

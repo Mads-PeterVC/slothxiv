@@ -9,7 +9,9 @@ configuration, and use. The [digest workflow](digests.md) combines retrieval,
 evaluation, and selection of previously unpresented papers, preserving original
 snapshots and presentation history.
 
-Full-paper evaluation, generated digest introductions, and a GUI remain outside
+The optional [local research browser](browser.md) adds profile/window/score
+browsing and explicit persisted read status through NiceGUI. Milestone 4 is under
+validation. Full-paper evaluation and generated digest introductions remain outside
 the implemented scope.
 
 ## Project memory

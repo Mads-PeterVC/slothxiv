@@ -27,6 +27,12 @@ def main(argv: list[str] | None = None) -> None:
     digest.add_argument("--include-seen", action="store_true", help="Include previously presented papers")
     digest.add_argument("--lookback-days", type=int, help="Override the configured digest window")
     digest.add_argument("--saved", metavar="DIGEST_ID", help="Render an original snapshot without adding presentation membership")
+    gui = commands.add_parser("gui", help="Browse stored research with the optional NiceGUI interface")
+    gui.add_argument("--profile", help="Initially selected profile (default: first configured profile)")
+    gui.add_argument("--config", type=Path, help=f"TOML file (default: {default_config_path()})")
+    gui.add_argument("--database", type=Path, help=f"SQLite path (default: {default_database_path()})")
+    gui.add_argument("--port", type=int, default=8080, help="Local port (default: 8080)")
+    gui.add_argument("--no-open", action="store_true", help="Do not automatically open a browser tab")
     for subcommand in (command, ranking, digest):
         subcommand.add_argument("--profile", required=subcommand is not digest)
         subcommand.add_argument("--config", type=Path, help=f"TOML file (default: {default_config_path()})")
@@ -39,7 +45,7 @@ def main(argv: list[str] | None = None) -> None:
             parser.error("--saved cannot be combined with profile or digest selection options")
         if not args.saved and not args.profile:
             parser.error("digest requires --profile unless --saved is used")
-    output = TerminalOutput(args.format)
+    output = TerminalOutput(getattr(args, "format", "auto"))
     try:
         if args.command == "digest" and args.saved:
             database = args.database
@@ -54,6 +60,22 @@ def main(argv: list[str] | None = None) -> None:
                                format=output.format, replay=True)
             return
         config = load_config(args.config)
+        if args.command == "gui":
+            if not 1 <= args.port <= 65535:
+                raise ValueError("--port must be between 1 and 65535")
+            if args.profile is not None and args.profile not in config.profiles:
+                raise ValueError(f"unknown profile {args.profile!r}")
+            from slothxiv.browsing.service import BrowserService
+            service = BrowserService(config, args.database or config.storage.database or default_database_path())
+            try:
+                from slothxiv.gui.launch import launch
+            except ModuleNotFoundError as error:
+                if error.name != "nicegui":
+                    raise
+                raise RuntimeError("GUI support is optional; use uv run --extra gui slothxiv gui, "
+                                   "or install the tool with uv tool install 'slothxiv[gui]'") from error
+            launch(service, profile_name=args.profile, port=args.port, show=not args.no_open)
+            return
         if args.profile not in config.profiles:
             raise ValueError(f"unknown profile {args.profile!r}; available: {', '.join(config.profiles)}")
         database = args.database or config.storage.database or default_database_path()

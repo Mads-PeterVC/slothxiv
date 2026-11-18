@@ -75,6 +75,21 @@ again without altering presentation membership. See the [digest guide](docs/dige
 for selection, output completion, history, and library use.
 
 Project requirements and agent instructions are in [AGENTS.md](AGENTS.md).
+
+## Browse stored research
+
+Install optional GUI support and launch the local NiceGUI interface:
+
+```sh
+uv run --extra gui slothxiv gui --config dev/test-profile.toml
+```
+
+For installed usage, use `uv tool install 'slothxiv[gui]'`. Browse by profile,
+time window, and score; inspect abstracts/evaluations and explicitly mark papers
+read or unread. Read status persists across profiles and revisions. Browsing makes
+no retrieval or model calls and includes papers already presented in digests.
+See the [browser guide](docs/browser.md) for paths, optional installation,
+launch controls, and current validation status.
 Development context is recorded in the [development log](docs/development-log.md).
 
 ## Tests

@@ -17,6 +17,11 @@ dependencies = [
 [project.scripts]
 slothxiv = "slothxiv:main"
 
+[project.optional-dependencies]
+gui = [
+    "nicegui>=4,<5",
+]
+
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
@@ -24,11 +29,17 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-asyncio>=1,<2",
 ]
 docs = [
     "zensical>=0.1.1",
+]
+gui-test = [
+    "nicegui>=4,<5",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "--strict-config", "--strict-markers"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

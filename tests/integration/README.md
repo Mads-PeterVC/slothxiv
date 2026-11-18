@@ -11,3 +11,9 @@ connections, and child-process checks replace HTTP and block sockets explicitly.
 
 Tests requiring real services, credentials, or installed agent CLIs must live in a
 separate, explicitly invoked location outside the default `tests/` collection.
+
+Browsing tests use temporary storage and fake agent subprocess responses. Optional
+NiceGUI UI checks use its in-process user simulation when the `gui-test` dependency
+group is installed. Core browsing/read-state and CLI tests run without NiceGUI;
+the optional UI module alone is skipped when its dependency is absent. Run all
+offline checks with `uv run --group dev --group gui-test pytest`.

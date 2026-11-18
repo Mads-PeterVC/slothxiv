@@ -12,6 +12,18 @@ earlier entries intact; describe later decisions in new entries and explicitly
 correct factual mistakes when necessary. Never include credentials or private
 profile contents.
 
+## 2026-11-17 — Organize research browser work into focused commits
+
+- Separated shared browsing/read-state services from the optional NiceGUI interface,
+  launcher, GUI dependencies/tests, and user documentation. Temporary snapshots
+  preserved the final source files and kept each commit independently usable.
+- Validation: the backend snapshot passed 204 tests; the final GUI-enabled suite
+  passed 217 tests in 6.01 seconds. The backend documentation build and whitespace
+  checks passed. Final documentation is validated before commit creation.
+- Local profiles, databases, environments, and generated artifacts remain excluded.
+  Real-browser visual verification is still pending; committing does not close
+  milestone 4. No runtime behavior changed during commit preparation.
+
 ## 2026-11-17 — Add shared research browsing and persistent read status
 
 ### Changes and rationale
@@ -32,6 +44,63 @@ profile contents.
   seconds without NiceGUI. Its strict documentation build passed with no issues.
 - No live paper/model calls or personal data changes. Full milestone 4 acceptance,
   including the previously blocked browser inspection, remains outstanding.
+
+## 2026-11-16 — Implement optional NiceGUI research browser
+
+### Changes and rationale
+
+- Recorded the user's NiceGUI selection and implemented the milestone 4 browser
+  as an optional NiceGUI 4 integration. Added isolated `gui` runtime and `gui-test`
+  dependency groups; pytest-asyncio belongs to development dependencies. Existing
+  CLI commands and help do not import NiceGUI.
+- Added framework-independent browsing models/services, compatible-evaluation
+  lookup shared with stored-only digests, and pure window/score/ranking selection
+  including previously presented papers. Missing evaluations and empty states
+  remain explicit. Each UI operation uses a short-lived SQLite connection.
+- Added schema 4 with transactional read/unread status keyed by stable paper
+  source/identity, shared across profiles and revisions. Browsing itself changes
+  neither read state nor digest/presentation history; failed writes preserve state.
+- Added `slothxiv gui`, local-only launch, path/profile/port controls, optional
+  browser opening, profile/window/score filters, stable-ID paper selection,
+  paginated results, literal-text abstracts/justifications/keywords, source links,
+  explicit read actions, and error states. Styles/assets are local and Tailwind
+  runtime styling is disabled. No download, model, or digest workflow controls.
+- Added the browser guide, README/site updates, and automated acceptance coverage.
+  Personal profiles, credentials, databases, and browser state were untouched.
+
+### Validation
+
+- `uv run --group dev --group gui-test pytest`: 217 passed in 4.80 seconds. Includes
+  core browsing/persistence, all previous workflows, NiceGUI simulated interactions,
+  literal metadata, profile/filter/read actions, error handling, local script/CSS/
+  font serving, migrations from schema 3, source namespaces, and read persistence.
+- Fresh temporary checkout/environment without NiceGUI: `uv run --group dev pytest`
+  passed 210 tests with only the optional GUI module skipped (5.07 seconds).
+- An initial GUI test used an unsupported `exact` argument to NiceGUI's simulated
+  user lookup; corrected it. Replaced deprecated dynamic pytest configuration with
+  explicit async settings. The final full suite passes without those warnings.
+- `uv build`: source distribution and wheel built successfully.
+- Installed the base wheel into temporary uv-tool directories: CLI command help
+  works without NiceGUI and missing GUI support produces installation guidance.
+  Installed the GUI extra and launched outside the repository; the localhost
+  server returned a valid empty page with temporary configuration/storage.
+- The first offline GUI-wheel install lacked a cached aiohttp artifact; the
+  approved registry-enabled retry succeeded. No paper or model requests were made.
+- `uv run --group docs zensical build --strict`: passed with no issues.
+  `git diff --check`: passed. Final log/status updates are checked before handoff.
+
+### Remaining acceptance and limitations
+
+- Milestone 4 remains open pending real-browser visual/interaction verification.
+  Browser inventory was unavailable and native Chrome access returned "Computer
+  Use permissions are not granted". Requested computer-use access while finishing
+  independent checks; simulated UI/HTTP checks are not presented as visual QA.
+- The first fixture preview port was already occupied. Retried on another local
+  port; no existing listener was stopped. Isolated wheel validation used a fresh
+  ephemeral port and shut its own server down afterward.
+- Profiles/configuration are loaded at launch; read/database changes appear on
+  refresh or profile selection. Live multi-client synchronization, GUI workflow
+  controls, user ratings, and embedded/downloaded paper reading remain future work.
 
 ## 2026-11-16 — Agree milestone 4 local research browser
 
